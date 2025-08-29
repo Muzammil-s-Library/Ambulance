@@ -1,0 +1,95 @@
+﻿@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var showLoadingAnimation = currentAction == "Index";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - EmergencyAid</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="" />
+    <!-- GSAP for animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <!-- Your custom stylesheets -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    @if (showLoadingAnimation)
+    {
+        <!-- Loading screen with ambulance animation -->
+        <div class="loading-screen" id="loadingScreen">
+            <div class="ambulance-container">
+                <div class="pulse-ring"></div>
+                <div class="modern-ambulance">
+                    <div class="ambulance-siren"></div>
+                    <div class="ambulance-cross"></div>
+                    <div class="tyre left"></div>
+                    <div class="tyre right"></div>
+                </div>
+            </div>
+            <div class="loading-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+            <div class="brand-text">RAPIDCARE</div>
+        </div>
+
+    }
+
+    <!-- Main content wrapper -->
+    <div class="main-content" id="mainContent">
+        <header>
+            <nav class="container">
+                <div class="logo">🚑 EmergencyAid</div>
+
+                <!-- Mobile hamburger menu button -->
+                <div class="mobile-menu-btn" id="mobileMenuBtn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <ul class="nav-links" id="navLinks">
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="About">About</a></li>
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="Ambulancetypes">Ambulance Types</a></li>
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="Gallery">Gallery</a></li>
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="Ambulancecosts">Costs</a></li>
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="Driverslist">Our Team</a></li>
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="Feedback">Feedback</a></li>
+                    <li><a asp-area="Customer" asp-controller="Home" asp-action="Contact">Contact</a></li>
+                </ul>
+            </nav>
+        </header>
+
+       
+
+        @RenderBody()
+        <a asp-area="Customer"
+           asp-controller="Request"
+           asp-action="Emergencyrequest"
+           class="emergency-btn">
+            SOS
+        </a>
+
+    </div>
+
+    <!-- Your JS files -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    ... 
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

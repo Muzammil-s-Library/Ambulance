@@ -1,0 +1,93 @@
+﻿@{
+ 
+    Layout = "/Views/Shared/_Layout.cshtml";
+ 
+}
+
+<h1 class="sho text-success text-center green-header">Manage your account</h1>
+
+
+<div class="container mt-5 py-5 custom-margin">
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+        <div class="card shadow-lg rounded-3 p-5" style="max-width: auto; width: 100%;">
+
+    <hr />
+    <div class="row">
+        <div class="col-md-4 ">
+
+            <partial name="_ManageNav" />
+        </div>
+        <div class="col-md-8">
+            <div class="centered-form">
+
+                @RenderBody()
+
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+
+
+                @RenderSection("Scripts", required: false)
+
+<style>
+
+
+    /* Green header color */
+    .green-header {
+        color: darkorange; /* Green color for header */
+    }
+
+    /* Center the forms */
+
+
+   
+
+        .custom-nav .nav-item {
+            margin-bottom: 15px; /* Adjust spacing between items */
+        }
+
+        .custom-nav .nav-link {
+        background-color: darkorange; /* Light greenish background */
+            border-radius: 8px; /* Rounded corners */
+            padding: 10px 15px; /* Padding for better button feel */
+            transition: all 0.3s ease-in-out;
+            color:black;
+        }
+
+            .custom-nav .nav-link:hover {
+                background-color: darkorange; /* Green background on hover */
+                color: white; /* Text color changes to white on hover */
+            }
+
+            .custom-nav .nav-link.active {
+                background-color: darkorange; /* Active link has green background */
+                color: white; /* Active link text color */
+                font-weight: bold;
+            }
+
+        .custom-nav .nav-item a {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Light shadow */
+        }
+
+        .custom-nav .nav-item:last-child {
+            border-bottom: 2px solid #ddd; /* Light gray bottom border */
+        }
+</style>
+
+
+<style>
+    .custom-margin {
+        margin-top: 0px !important;
+    }
+
+    /* Ensure the navbar has a contrasting background color */
+    .site-navbar {
+        background-color: #343a40; /* Dark gray background */
+        color: black; /* Black text for navbar */
+        border-bottom: 2px solid darkorange; /* Highlighted border */
+    }
+
+</style>

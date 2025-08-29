@@ -1,0 +1,336 @@
+﻿@{
+    Layout = "~/Areas/Customer/Views/Shared/_Layout.cshtml";
+}
+
+<main>
+    <section class="hero-section">
+        <div class="container">
+            <h1>About EmergencyAid</h1>
+            <p>Dedicated to saving lives through rapid emergency medical response</p>
+        </div>
+    </section>
+
+    <section class="about-content">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-card">
+                    <h3>Our Mission</h3>
+                    <p>To provide rapid, reliable, and professional emergency medical transportation services that save lives and ensure the highest quality of pre-hospital care for our community.</p>
+                </div>
+                <div class="about-card">
+                    <h3>Our Vision</h3>
+                    <p>To be the leading emergency medical service provider, setting the standard for excellence in emergency response, patient care, and community service.</p>
+                </div>
+                <div class="about-card">
+                    <h3>Our Values</h3>
+                    <p>Compassion, Excellence, Integrity, Teamwork, and Innovation guide everything we do. We are committed to treating every patient with dignity and providing the best possible care.</p>
+                </div>
+                <div class="about-card">
+                    <h3>24/7 Service</h3>
+                    <p>Our emergency response teams are available around the clock, 365 days a year, ensuring that help is always just a call away when you need it most.</p>
+                </div>
+                <div class="about-card">
+                    <h3>Advanced Equipment</h3>
+                    <p>Our ambulances are equipped with state-of-the-art medical equipment and technology to provide the highest level of pre-hospital emergency care.</p>
+                </div>
+                <div class="about-card">
+                    <h3>Certified Team</h3>
+                    <p>Our team consists of highly trained and certified Emergency Medical Technicians (EMTs) and Paramedics who undergo continuous training and education.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 3rem;">Our Impact</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">10,000+</span>
+                    <span>Lives Saved</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">5</span>
+                    <span>Minutes Average Response</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">50+</span>
+                    <span>Certified EMTs</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">25</span>
+                    <span>Ambulances Fleet</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="back-link">
+        <a href="index.html">← Back to Home</a>
+    </div>
+</main>
+
+<script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero animations
+    gsap.timeline()
+        .to(".hero-section h1", {duration: 1, opacity: 1, y: 0, ease: "power2.out"})
+        .to(".hero-section p", {duration: 1, opacity: 1, y: 0, ease: "power2.out"}, "-=0.5");
+
+    // About cards animation
+    gsap.to(".about-card", {
+        duration: 1,
+        opacity: 1,
+        y: 0,
+        stagger: 0.2,
+        ease: "power2.out",
+        scrollTrigger: {
+            trigger: ".about-grid",
+            start: "top 80%"
+        }
+    });
+
+    // Stats animation
+    gsap.to(".stat-item", {
+        duration: 1,
+        opacity: 1,
+        y: 0,
+        stagger: 0.1,
+        ease: "power2.out",
+        scrollTrigger: {
+            trigger: ".stats-grid",
+            start: "top 80%"
+        }
+    });
+
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+
+    mobileMenuBtn.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+        document.body.classList.toggle('mobile-menu-active');
+    });
+
+    // Close mobile menu when clicking on a link
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+            navLinks.classList.remove('active');
+            document.body.classList.remove('mobile-menu-active');
+        });
+    });
+</script>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        color: white;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 1rem 0;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+    }
+
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: white;
+    }
+
+    .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 2rem;
+    }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+            .nav-links a:hover {
+                color: #ff6b6b;
+            }
+
+    /* Added mobile hamburger menu styles */
+    .mobile-menu-btn {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+    }
+
+        .mobile-menu-btn span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+
+    .mobile-menu-active .mobile-menu-btn span:nth-child(1) {
+        transform: rotate(-45deg) translate(-5px, 6px);
+    }
+
+    .mobile-menu-active .mobile-menu-btn span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .mobile-menu-active .mobile-menu-btn span:nth-child(3) {
+        transform: rotate(45deg) translate(-5px, -6px);
+    }
+
+    @@media (max-width: 768px) {
+        .mobile-menu-btn {
+            display: flex;
+        }
+
+        .nav-links {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: left 0.3s ease;
+            z-index: 999;
+        }
+
+            .nav-links.active {
+                left: 0;
+            }
+
+            .nav-links li {
+                margin: 1rem 0;
+            }
+
+            .nav-links a {
+                font-size: 1.5rem;
+            }
+
+        .hero-section h1 {
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: none;
+        }
+    }
+
+    .hero-section {
+        padding: 8rem 0 4rem;
+        text-align: center;
+    }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+    .about-content {
+        padding: 4rem 0;
+    }
+
+    .about-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 3rem;
+        margin-top: 3rem;
+    }
+
+    .about-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2rem;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        transform: translateY(50px);
+    }
+
+        .about-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #ff6b6b;
+        }
+
+    .stats-section {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 4rem 0;
+        margin: 4rem 0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        text-align: center;
+    }
+
+    .stat-item {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #ff6b6b;
+        display: block;
+    }
+
+    .back-link {
+        text-align: center;
+        padding: 2rem 0;
+    }
+
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+
+            .back-link a:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+            }
+</style>

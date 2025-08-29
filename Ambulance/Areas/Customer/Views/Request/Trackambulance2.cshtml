@@ -1,0 +1,144 @@
+﻿@model Ambulance.Areas.Customer.Models.TrackAmbulanceViewModel
+@{
+    ViewData["Title"] = "Track Ambulance";
+}
+
+<h2>🚑 Track Your Ambulance</h2>
+
+<div class="card p-3 shadow-lg rounded-3 mb-3">
+    <h3>Driver Info</h3>
+    <p><strong>Name:</strong> @Model.Driver?.Name</p>
+    <p><strong>Phone:</strong> @Model.Driver?.PhoneNumber</p>
+
+    <h3>Patient Info</h3>
+    <p><strong>Name:</strong> @Model.Patient?.PatientName</p>
+    <p><strong>Location:</strong> @Model.Patient?.PickupAddress</p>
+
+    <h3>Assignment Info</h3>
+    <p><strong>Distance:</strong> @Model.Assign.distancekm km</p>
+    <p><strong>Request Time:</strong> @Model.Assign.RequestTime</p>
+</div>
+
+<hr />
+
+<div id="map" style="height:500px; width:100%; border-radius:10px;"></div>
+
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+
+<script>
+    const hubConnection = new signalR.HubConnectionBuilder()
+        .withUrl("/ambulanceHub")
+        .build();
+
+    hubConnection.start()
+     .then(() => {
+         console.log("✅ Connected to hub");
+
+
+         hubConnection.invoke("JoinTrackingGroup", @Model.Assign.Id);
+
+
+         notifyDriver(@Model.Driver.Id);
+     })
+     .catch(err => console.error("❌ Hub connection failed:", err));
+
+    function notifyDriver(driverId) {
+        const assignmentData = {
+            AssignId: @Model.Assign.Id,
+            Patient: {
+                PatientName: "@Model.Patient.PatientName",
+                PickupAddress: "@Model.Patient.PickupAddress",
+                PickupLatitude: @Model.Patient.PickupLatitude,
+                PickupLongitude: @Model.Patient.PickupLongitude
+            },
+            DriverLat: @Model.DriverLatitude ?? 0,
+            DriverLng: @Model.DriverLongitude ?? 0
+        };
+
+        hubConnection.invoke("SendAssignmentToDriver", driverId, assignmentData)
+            .then(() => console.log("✅ Assignment sent to driver"))
+            .catch(err => console.error(err));
+    }
+
+
+    var map = L.map('map').setView(
+        [@Model.Patient.PickupLatitude, @Model.Patient.PickupLongitude],
+        13
+    );
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+
+    var ambulanceIcon = L.icon({
+        iconUrl: "https://i.gifer.com/7efs.gif",
+        iconSize: [60, 40],
+        iconAnchor: [30, 20],
+        popupAnchor: [0, -20]
+    });
+
+    let ambulanceMarker = null;
+    let routeLine = null;
+    let routeCoords = [];
+    let currentIndex = 0;
+
+
+    hubConnection.on("ReceiveDriverLocation", function(lat, lng) {
+        if (!ambulanceMarker) {
+            
+            ambulanceMarker = L.marker([lat, lng], { icon: ambulanceIcon })
+                .addTo(map)
+                .bindPopup("🚑 Ambulance (Live)");
+
+
+            routeControl = L.Routing.control({
+                waypoints: [
+                    L.latLng(lat, lng),
+                    L.latLng(@Model.Patient.PickupLatitude, @Model.Patient.PickupLongitude)
+                ],
+                routeWhileDragging: false,
+                show: false,
+                addWaypoints: false,
+                draggableWaypoints: false,
+                fitSelectedRoutes: false,
+                lineOptions: {
+                    styles: [{ color: 'transparent', opacity: 0, weight: 0 }] 
+                },
+                createMarker: function(i, wp, nWps) {
+                    if (i === nWps - 1) {
+                        return L.marker(wp.latLng).bindPopup("📍 Patient");
+                    }
+                    return null;
+                }
+            }).addTo(map);
+
+
+            routeControl.on('routesfound', function(e) {
+                routeCoords = [...e.routes[0].coordinates];
+                routeLine = L.polyline(routeCoords, { color: 'red' }).addTo(map);
+            });
+        }
+
+        if (ambulanceMarker) {
+            ambulanceMarker.setLatLng([lat, lng]);
+
+
+            if (routeLine && routeCoords.length > 0) {
+                if (currentIndex < routeCoords.length - 1) currentIndex++;
+                routeLine.setLatLngs(routeCoords.slice(currentIndex));
+            }
+        }
+    });
+</script>

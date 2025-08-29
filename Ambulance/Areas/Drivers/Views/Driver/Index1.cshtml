@@ -1,0 +1,520 @@
+﻿@model Ambulance.Areas.Drivers.Models.Driver
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard - EmergencyAid</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .driver-badge {
+            background: #f39c12;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: 1rem;
+        }
+
+        .user-info {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-toggle {
+            background: #e74c3c;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .status-toggle.available {
+                background: #27ae60;
+            }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .current-assignment {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            color: white;
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .emergency-type {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #e74c3c;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid white;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            transform: translateY(50px);
+            opacity: 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                background: rgba(255, 255, 255, 0.15);
+            }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .gps-map {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+margin-top :8rem;
+margin-bottom:8rem;
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        @@media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                🚑 EmergencyAid
+                <span class="driver-badge">DRIVER</span>
+            </div>
+            <div class="user-info">
+                <span>Driver: @Model.Name</span>
+                <p>Vehicle: @Model.VehicleType - @Model.VehicleNumber</p>
+                <p>Shift: @Model.shift</p>
+
+                <button class="status-toggle available" id="statusToggle" onclick="toggleStatus()">● AVAILABLE</button>
+                <button class="logout-btn" onclick="window.location.href='login.html'">End Shift</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1 style="color: white; margin-bottom: 2rem; opacity: 0;" class="page-title">Driver Dashboard</h1>
+
+        <div class="current-assignment">
+            <div class="assignment-header">
+                <h2>🚨 Current Assignment</h2>
+                <div class="emergency-type">CARDIAC EMERGENCY</div>
+            </div>
+
+            <div class="patient-info">
+                <div class="info-item">
+                    <strong>Patient:</strong><br>
+                    Sarah Williams, Age 45
+                </div>
+                <div class="info-item">
+                    <strong>Location:</strong><br>
+                    123 Oak Street, Downtown
+                </div>
+                <div class="info-item">
+                    <strong>Contact:</strong><br>
+                    +1 (555) 123-4567
+                </div>
+                <div class="info-item">
+                    <strong>ETA:</strong><br>
+                    <span id="eta">4 minutes</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn btn-primary">📍 Navigate to Location</button>
+                <button class="action-btn btn-secondary">📞 Call Patient</button>
+                <button class="action-btn btn-secondary">🏥 Contact Hospital</button>
+                <button class="action-btn btn-secondary">✅ Update Status</button>
+            </div>
+        </div>
+
+        <div class="gps-map">
+          
+            <div id="assignments" style="margin-bottom: 15px;"></div>
+                <div id="map" style="height:500px; width:100%; border-radius:10px;"></div>
+          
+          
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card" onclick="window.location.href='patient-info.html'">
+                <div class="card-icon">👤</div>
+                <h3>Patient Information</h3>
+                <p>Access detailed patient medical profile and emergency contacts</p>
+            </div>
+
+            <div class="card" onclick="window.location.href='navigation.html'">
+                <div class="card-icon">🧭</div>
+                <h3>Navigation</h3>
+                <p>GPS navigation to patient location and nearest hospital</p>
+            </div>
+
+            <div class="card" onclick="window.location.href='communication.html'">
+                <div class="card-icon">📞</div>
+                <h3>Communication</h3>
+                <p>Contact dispatch, hospital, and emergency contacts</p>
+            </div>
+
+            <div class="card" onclick="window.location.href='medical-protocols.html'">
+                <div class="card-icon">📋</div>
+                <h3>Medical Protocols</h3>
+                <p>Emergency medical procedures and treatment guidelines</p>
+            </div>
+
+            <div class="card" onclick="window.location.href='vehicle-status.html'">
+                <div class="card-icon">🚑</div>
+                <h3>Vehicle Status</h3>
+                <p>Monitor ambulance equipment and maintenance status</p>
+            </div>
+
+            <div class="card" onclick="window.location.href='shift-log.html'">
+                <div class="card-icon">📊</div>
+                <h3>Shift Log</h3>
+                <p>View completed calls and shift performance metrics</p>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const driverId = @Model.Id;
+
+        const map = L.map('map').setView([0, 0], 2);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let driverMarker = null;
+        let routeControl = null;
+
+        const ambulanceIcon = L.icon({
+            iconUrl: "https://i.gifer.com/7efs.gif",
+            iconSize: [60, 40],
+            iconAnchor: [30, 20],
+            popupAnchor: [0, -20]
+        });
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/ambulanceHub")
+            .build();
+
+        connection.start().then(() => {
+            console.log("✅ Driver connected");
+            connection.invoke("JoinDriverGroup", driverId);
+        });
+
+        let assignId = null;
+        connection.on("ReceiveAssignment", function(data) {
+            console.log("🚨 New assignment received", data);
+            alert("🚨 You have a patient: " + data.Patient.PatientName);
+
+            assignId = data.AssignId;
+
+            document.getElementById("assignments").innerHTML = `
+                <p>Assignment ID: ${data.AssignId}</p>
+                <p>Patient: ${data.Patient.PatientName}</p>
+                <p>Location: ${data.Patient.PickupAddress}</p>
+            `;
+
+            if (routeControl) routeControl.getPlan().setWaypoints([]);
+
+                routeControl = L.Routing.control({
+            waypoints: [
+                L.latLng(data.DriverLat, data.DriverLng),
+                L.latLng(data.Patient.PickupLatitude, data.Patient.PickupLongitude)
+            ],
+            routeWhileDragging: false,
+            show: false,
+            addWaypoints: false,
+            draggableWaypoints: false,
+            fitSelectedRoutes: false,
+            lineOptions: {
+                styles: [{ color: 'transparent', opacity: 0, weight: 0 }]
+            },
+            createMarker: function(i, wp, nWps) {
+          
+                if (i === nWps - 1) return L.marker(wp.latLng).bindPopup("📍 Patient");
+                return null;
+            }
+        }).addTo(map);
+
+            map.fitBounds(L.latLngBounds([
+                [data.DriverLat, data.DriverLng],
+                [data.Patient.PickupLatitude, data.Patient.PickupLongitude]
+            ]));
+
+         
+            startSimulation(data.DriverLat, data.DriverLng);
+        });
+
+      
+        let currentLat, currentLng;
+        let speedKmh = 40; 
+        let heading = 90;  
+
+        function startSimulation(startLat, startLng) {
+            if (!routeControl) return;
+
+        
+            routeControl.on('routesfound', function(e) {
+            const route = e.routes[0];
+            let coordinates = [...route.coordinates];
+            let index = 0;
+
+            if (driverMarker) map.removeLayer(driverMarker);
+
+            driverMarker = L.marker([coordinates[0].lat, coordinates[0].lng], { icon: ambulanceIcon })
+                .addTo(map)
+                .bindPopup("🚑 You are here");
+
+         
+            const line = L.polyline(coordinates, { color: 'red' }).addTo(map);
+
+            const interval = setInterval(() => {
+                if (index >= coordinates.length) {
+                    clearInterval(interval);
+                    map.removeLayer(line);
+                    alert("✅ Ambulance reached patient!");
+                    return;
+                }
+
+                const point = coordinates[index];
+                driverMarker.setLatLng([point.lat, point.lng]);
+
+            
+                line.setLatLngs(coordinates.slice(index));
+
+              
+                connection.invoke("UpdateDriverLocation", assignId, point.lat, point.lng)
+                    .catch(err => console.error(err));
+
+                index++;
+            }, 1000);
+        });
+
+        }
+    </script>
+
+    <script>
+    
+        gsap.timeline()
+            .to(".page-title", {duration: 1, opacity: 1, y: 0, ease: "power2.out"})
+            .to(".current-assignment", {duration: 1, opacity: 1, y: 0, ease: "power2.out"}, "-=0.5")
+            .to(".gps-map", {duration: 1, opacity: 1, y: 0, ease: "power2.out"}, "-=0.3")
+            .to(".card", {duration: 1, opacity: 1, y: 0, stagger: 0.2, ease: "power2.out"}, "-=0.3");
+
+      
+        function toggleStatus() {
+            const statusBtn = document.getElementById('statusToggle');
+            const isAvailable = statusBtn.classList.contains('available');
+
+            if (isAvailable) {
+                statusBtn.classList.remove('available');
+                statusBtn.textContent = '● BUSY';
+                statusBtn.style.background = '#e74c3c';
+            } else {
+                statusBtn.classList.add('available');
+                statusBtn.textContent = '● AVAILABLE';
+                statusBtn.style.background = '#27ae60';
+            }
+
+          
+            gsap.to(statusBtn, {duration: 0.3, scale: 1.1, ease: "power2.out"})
+                .then(() => {
+                    gsap.to(statusBtn, {duration: 0.3, scale: 1, ease: "power2.out"});
+                });
+        }
+
+     
+        let etaMinutes = 4;
+        function updateETA() {
+            if (etaMinutes > 0) {
+                etaMinutes--;
+                document.getElementById('eta').textContent = etaMinutes + ' minutes';
+
+          
+                gsap.to("#eta", {duration: 0.5, scale: 1.2, ease: "power2.out"})
+                    .then(() => {
+                        gsap.to("#eta", {duration: 0.5, scale: 1, ease: "power2.out"});
+                    });
+            } else {
+                document.getElementById('eta').textContent = 'ARRIVED';
+                document.getElementById('eta').style.color = '#f39c12';
+            }
+        }
+
+        setInterval(updateETA, 30000);
+
+     
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                gsap.to(card, {duration: 0.3, scale: 1.02, ease: "power2.out"});
+            });
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, {duration: 0.3, scale: 1, ease: "power2.out"});
+            });
+        });
+
+    
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                gsap.to(btn, {duration: 0.2, scale: 0.95, ease: "power2.out"})
+                    .then(() => {
+                        gsap.to(btn, {duration: 0.2, scale: 1, ease: "power2.out"});
+                    });
+            });
+        });
+
+
+        function simulateGPSUpdate() {
+            const mapElement = document.querySelector('.gps-map');
+            gsap.to(mapElement, {duration: 0.5, opacity: 0.7, ease: "power2.out"})
+                .then(() => {
+                    gsap.to(mapElement, {duration: 0.5, opacity: 1, ease: "power2.out"});
+                });
+        }
+
+       
+        setInterval(simulateGPSUpdate, 10000);
+    </script>
+</body>
+</html>

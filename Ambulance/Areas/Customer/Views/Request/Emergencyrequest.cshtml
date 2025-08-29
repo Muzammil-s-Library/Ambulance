@@ -1,0 +1,760 @@
+﻿@model AmbulanceRequest
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #ff4757, #ff3742);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .container1 {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .emergency-form {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        padding: 3rem;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transform: translateY(50px);
+        opacity: 0;
+        margin-top: 100px;
+    }
+
+    .header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        padding: 1rem 0;
+        border-radius:10px;
+        padding:10px;
+        margin-bottom:5px;00
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .nav {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2rem;
+    }
+
+    .logo {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: white;
+    }
+
+    .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 2rem;
+    }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+            .nav-links a:hover {
+                color: #ff6b6b;
+            }
+
+    .emergency-icon {
+        font-size: 4rem;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        transform: translateX(-30px);
+        opacity: 0;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+            .form-group input::placeholder,
+            .form-group textarea::placeholder {
+                color: rgba(255, 255, 255, 0.7);
+            }
+
+        .form-group select {
+            color: white;
+        }
+
+            .form-group select option {
+                background: #ff4757;
+                color: white;
+            }
+
+    .location-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 0.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1.5rem;
+        background: white;
+        border: none;
+        color: #ff4757;
+        font-size: 1.2rem;
+        font-weight: bold;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        transform: translateY(30px);
+        opacity: 0;
+    }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+    .back-btn {
+        position: absolute;
+        top: 100px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+    }
+
+    .gps-status {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        color: white;
+        text-align: center;
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    .gps-icon {
+        color: #4CAF50;
+        margin-right: 0.5rem;
+    }
+
+    #map {
+        height: 180px;
+    }
+</style>
+
+<button class="back-btn" onclick="window.location.href='../index.html'">← Back to Home</button>
+
+<div class="container1">
+    <div class="emergency-form">
+        <div class="header">
+            <div class="emergency-icon">🚨</div>
+            <h1>Emergency Request</h1>
+            <p>Fill out the form below for immediate assistance</p>
+        </div>
+
+        <div class="gps-status">
+            <span class="gps-icon">📍</span>
+            <span id="gpsStatus">Getting your location...</span>
+        </div>
+
+        <form asp-action="Emergencyrequest" method="post" id="emergencyForm">
+            <div class="form-group">
+                <label for="emergencyType">Emergency Type</label>
+                <select asp-for="EmergencyType" id="emergencyType" name="emergencyType" required>
+                    <option value="">Select Emergency Type</option>
+                    <option value="cardiac">Cardiac Emergency</option>
+                    <option value="accident">Traffic Accident</option>
+                    <option value="stroke">Stroke</option>
+                    <option value="breathing">Breathing Difficulty</option>
+                    <option value="trauma">Trauma/Injury</option>
+                    <option value="other">Other Medical Emergency</option>
+                </select>
+                <span asp-validation-for="EmergencyType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="patientName">Patient Name</label>
+                <input asp-for="PatientName" type="text" id="patientName" name="patientName" placeholder="Enter patient name" required />
+                <span asp-validation-for="PatientName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="contactNumber">Contact Number</label>
+                <input asp-for="ContactNumber" type="tel" id="contactNumber" name="contactNumber" placeholder="Enter contact number" required />
+                <span asp-validation-for="ContactNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="pickupAddress">Pickup Address</label>
+                <textarea asp-for="PickupAddress" id="pickupAddress" name="pickupAddress" rows="3" placeholder="Enter detailed pickup address" required></textarea>
+                <div class="map" id="map" style="width:auto; height:200px; background:lightgray; cursor:pointer;"></div>
+                <button type="button" class="location-btn" onclick="getloc()">📍 Use Current Location</button>
+            </div>
+
+            <div class="form-group">
+                <label for="hospitalPreference">Hospital Preference (Optional)</label>
+                <input asp-for="HospitalPreference" id="hospitalPreference" name="hospitalPreference" placeholder="Preferred hospital name" />
+            </div>
+
+            <div class="form-group">
+                <label for="additionalInfo">Additional Information</label>
+                <textarea asp-for="AdditionalInfo" id="additionalInfo" name="additionalInfo" rows="3" placeholder="Any additional medical information or special instructions"></textarea>
+            </div>
+
+            <input type="hidden" asp-for="PickupLatitude" name="PickupLatitude" />
+            <input type="hidden" asp-for="PickupLongitude" name="PickupLongitude" />
+
+            <button type="submit" class="submit-btn">🚨 REQUEST AMBULANCE NOW</button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+        getloc();
+
+    var map = L.map('map').setView([51.505, -0.09], 13);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    let currentMarker = null;
+    let selectedMarker = null;
+    const blueIcon = L.icon({
+        iconUrl: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png",
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+        popupAnchor: [0, -32]
+    });
+    function getloc() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+
+      if (currentMarker) {
+        map.removeLayer(currentMarker);
+    }
+
+    currentMarker = L.circleMarker([lat, lng], {
+        radius: 8,
+        fillColor: "#4285F4",
+        color: "#fff",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9
+    }).addTo(map)
+      .bindPopup("You are here")
+      .openPopup();
+
+                map.setView([lat, lng], 14);
+                document.getElementById('pickupAddress').value = `Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}`;
+                    document.querySelector("input[name='PickupLatitude']").value = lat;
+            document.querySelector("input[name='PickupLongitude']").value = lng;
+
+            });
+        }
+        getCurrentLocation();
+    }
+
+    function onMapClick(e) {
+        if (selectedMarker) {
+            map.removeLayer(selectedMarker);
+        }
+
+        selectedMarker = L.marker(e.latlng).addTo(map);
+
+        document.getElementById('pickupAddress').value =
+            `Latitude: ${e.latlng.lat.toFixed(6)}, Longitude: ${e.latlng.lng.toFixed(6)}`;
+                document.querySelector("input[name='PickupLatitude']").value = e.latlng.lat;
+    document.querySelector("input[name='PickupLongitude']").value = e.latlng.lng;
+    }
+
+    map.on('click', onMapClick);
+
+
+
+
+
+
+
+
+        gsap.timeline()
+            .to(".emergency-form", {duration: 1, opacity: 1, y: 0, ease: "power2.out"})
+            .to(".gps-status", {duration: 0.8, opacity: 1, y: 0, ease: "power2.out"}, "-=0.5")
+            .to(".form-group", {duration: 0.8, opacity: 1, x: 0, stagger: 0.1, ease: "power2.out"}, "-=0.3")
+            .to(".submit-btn", {duration: 0.8, opacity: 1, y: 0, ease: "power2.out"}, "-=0.2");
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                document.getElementById('gpsStatus').textContent = 'Getting your location...';
+
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+
+                        document.getElementById('pickupAddress').value = `Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}`;
+                        document.getElementById('gpsStatus').innerHTML = '<span class="gps-icon">✅</span>Location detected successfully';
+
+                        gsap.to("#pickupAddress", {duration: 0.5, scale: 1.02, ease: "power2.out"})
+                            .then(() => {
+                                gsap.to("#pickupAddress", {duration: 0.5, scale: 1, ease: "power2.out"});
+                            });
+                    },
+                    function(error) {
+                        document.getElementById('gpsStatus').innerHTML = '<span style="color: #ff6b6b;">❌</span>Location access denied';
+                        console.error('GPS Error:', error);
+                    }
+                );
+            } else {
+                document.getElementById('gpsStatus').innerHTML = '<span style="color: #ff6b6b;">❌</span>GPS not supported';
+            }
+        }
+
+        window.addEventListener('load', function() {
+            setTimeout(getCurrentLocation, 1000);
+        });
+
+
+
+        document.querySelectorAll('input, select, textarea').forEach(input => {
+            input.addEventListener('focus', () => {
+                gsap.to(input, {duration: 0.3, scale: 1.02, ease: "power2.out"});
+            });
+            input.addEventListener('blur', () => {
+                gsap.to(input, {duration: 0.3, scale: 1, ease: "power2.out"});
+            });
+        });
+</script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #ff4757, #ff3742);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .container1 {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .emergency-form {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        padding: 3rem;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transform: translateY(50px);
+        opacity: 0;
+        margin-top: 100px;
+    }
+
+    header {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 1rem 0;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+    }
+
+    nav {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+    }
+
+    .logo {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: white;
+    }
+
+    .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 2rem;
+    }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+            .nav-links a:hover {
+                color: #ff6b6b;
+            }
+
+    .emergency-icon {
+        font-size: 4rem;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        transform: translateX(-30px);
+        opacity: 0;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+            .form-group input::placeholder,
+            .form-group textarea::placeholder {
+                color: rgba(255, 255, 255, 0.7);
+            }
+
+        .form-group select {
+            color: white;
+        }
+
+            .form-group select option {
+                background: #ff4757;
+                color: white;
+            }
+
+    .location-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 0.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1.5rem;
+        background: white;
+        border: none;
+        color: #ff4757;
+        font-size: 1.2rem;
+        font-weight: bold;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        transform: translateY(30px);
+        opacity: 0;
+    }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+    .back-btn {
+        position: absolute;
+        top: 100px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+    }
+
+    .gps-status {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        color: white;
+        text-align: center;
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    .gps-icon {
+        color: #4CAF50;
+        margin-right: 0.5rem;
+    }
+
+    #map {
+        height: 180px;
+    }
+</style>
+
+<button class="back-btn" onclick="window.location.href='../index.html'">← Back to Home</button>
+
+<div class="container1">
+    <div class="emergency-form">
+        <div class="header">
+            <div class="emergency-icon">🚨</div>
+            <h1>Emergency Request</h1>
+            <p>Fill out the form below for immediate assistance</p>
+        </div>
+
+        <div class="gps-status">
+            <span class="gps-icon">📍</span>
+            <span id="gpsStatus">Getting your location...</span>
+        </div>
+
+        <form asp-action="Emergencyrequest" method="post" id="emergencyForm">
+            <div class="form-group">
+                <label for="emergencyType">Emergency Type</label>
+                <select asp-for="EmergencyType" id="emergencyType" name="emergencyType" required>
+                    <option value="">Select Emergency Type</option>
+                    <option value="cardiac">Cardiac Emergency</option>
+                    <option value="accident">Traffic Accident</option>
+                    <option value="stroke">Stroke</option>
+                    <option value="breathing">Breathing Difficulty</option>
+                    <option value="trauma">Trauma/Injury</option>
+                    <option value="other">Other Medical Emergency</option>
+                </select>
+                <span asp-validation-for="EmergencyType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="patientName">Patient Name</label>
+                <input asp-for="PatientName" type="text" id="patientName" name="patientName" placeholder="Enter patient name" required />
+                <span asp-validation-for="PatientName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="contactNumber">Contact Number</label>
+                <input asp-for="ContactNumber" type="tel" id="contactNumber" name="contactNumber" placeholder="Enter contact number" required />
+                <span asp-validation-for="ContactNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="pickupAddress">Pickup Address</label>
+                <textarea asp-for="PickupAddress" id="pickupAddress" name="pickupAddress" rows="3" placeholder="Enter detailed pickup address" required></textarea>
+                <div class="map" id="map" style="width:auto; height:200px; background:lightgray; cursor:pointer;"></div>
+                <button type="button" class="location-btn" onclick="getloc()">📍 Use Current Location</button>
+            </div>
+
+            <div class="form-group">
+                <label for="hospitalPreference">Hospital Preference (Optional)</label>
+                <input asp-for="HospitalPreference" id="hospitalPreference" name="hospitalPreference" placeholder="Preferred hospital name" />
+            </div>
+
+            <div class="form-group">
+                <label for="additionalInfo">Additional Information</label>
+                <textarea asp-for="AdditionalInfo" id="additionalInfo" name="additionalInfo" rows="3" placeholder="Any additional medical information or special instructions"></textarea>
+            </div>
+
+            <input type="hidden" asp-for="PickupLatitude" name="PickupLatitude" />
+            <input type="hidden" asp-for="PickupLongitude" name="PickupLongitude" />
+
+            <button type="submit" class="submit-btn">🚨 REQUEST AMBULANCE NOW</button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+        getloc();
+
+    var map = L.map('map').setView([51.505, -0.09], 13);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    let currentMarker = null;
+    let selectedMarker = null;
+    const blueIcon = L.icon({
+        iconUrl: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png",
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+        popupAnchor: [0, -32]
+    });
+    function getloc() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+
+      if (currentMarker) {
+        map.removeLayer(currentMarker);
+    }
+
+    currentMarker = L.circleMarker([lat, lng], {
+        radius: 8,
+        fillColor: "#4285F4",
+        color: "#fff",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9
+    }).addTo(map)
+      .bindPopup("You are here")
+      .openPopup();
+
+                map.setView([lat, lng], 14);
+                document.getElementById('pickupAddress').value = `Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}`;
+               
+
+            });
+        }
+        getCurrentLocation();
+    }
+
+    function onMapClick(e) {
+        if (selectedMarker) {
+            map.removeLayer(selectedMarker);
+        }
+
+        selectedMarker = L.marker(e.latlng).addTo(map);
+
+        document.getElementById('pickupAddress').value =
+            `Latitude: ${e.latlng.lat.toFixed(6)}, Longitude: ${e.latlng.lng.toFixed(6)}`;
+    }
+
+    map.on('click', onMapClick);
+
+
+
+
+
+
+
+
+        gsap.timeline()
+            .to(".emergency-form", {duration: 1, opacity: 1, y: 0, ease: "power2.out"})
+            .to(".gps-status", {duration: 0.8, opacity: 1, y: 0, ease: "power2.out"}, "-=0.5")
+            .to(".form-group", {duration: 0.8, opacity: 1, x: 0, stagger: 0.1, ease: "power2.out"}, "-=0.3")
+            .to(".submit-btn", {duration: 0.8, opacity: 1, y: 0, ease: "power2.out"}, "-=0.2");
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                document.getElementById('gpsStatus').textContent = 'Getting your location...';
+
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+
+                        document.getElementById('pickupAddress').value = `Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}`;
+                        document.getElementById('gpsStatus').innerHTML = '<span class="gps-icon">✅</span>Location detected successfully';
+
+                        gsap.to("#pickupAddress", {duration: 0.5, scale: 1.02, ease: "power2.out"})
+                            .then(() => {
+                                gsap.to("#pickupAddress", {duration: 0.5, scale: 1, ease: "power2.out"});
+                            });
+                    },
+                    function(error) {
+                        document.getElementById('gpsStatus').innerHTML = '<span style="color: #ff6b6b;">❌</span>Location access denied';
+                        console.error('GPS Error:', error);
+                    }
+                );
+            } else {
+                document.getElementById('gpsStatus').innerHTML = '<span style="color: #ff6b6b;">❌</span>GPS not supported';
+            }
+        }
+
+        window.addEventListener('load', function() {
+            setTimeout(getCurrentLocation, 1000);
+        });
+
+
+
+        document.querySelectorAll('input, select, textarea').forEach(input => {
+            input.addEventListener('focus', () => {
+                gsap.to(input, {duration: 0.3, scale: 1.02, ease: "power2.out"});
+            });
+            input.addEventListener('blur', () => {
+                gsap.to(input, {duration: 0.3, scale: 1, ease: "power2.out"});
+            });
+        });
+</script>

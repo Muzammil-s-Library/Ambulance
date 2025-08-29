@@ -1,0 +1,146 @@
+﻿@model Ambulance.Areas.Drivers.Models.Driver
+@{
+    ViewData["Title"] = "Driver Panel";
+}
+
+<h2>Welcome, @Model.Name 🚑</h2>
+<p>Vehicle: @Model.VehicleType - @Model.VehicleNumber</p>
+<p>Shift: @Model.shift</p>
+
+<div id="assignments" style="margin-bottom: 15px;"></div>
+<div id="map" style="height:500px; width:100%; border-radius:10px;"></div>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<!-- Leaflet Routing Machine -->
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+
+<!-- SignalR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+<script>
+    const driverId = @Model.Id;
+
+    // Initialize map
+    const map = L.map('map').setView([0, 0], 2);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let driverMarker = null;
+    let routeControl = null;
+
+    // Ambulance icon
+    const ambulanceIcon = L.icon({
+        iconUrl: "https://i.gifer.com/7efs.gif",
+        iconSize: [60, 40],
+        iconAnchor: [30, 20],
+        popupAnchor: [0, -20]
+    });
+
+    // SignalR connection
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/ambulanceHub")
+        .build();
+
+    connection.start().then(() => {
+        console.log("✅ Driver connected");
+        connection.invoke("JoinDriverGroup", driverId);
+    });
+
+    // Receive assignment
+    let assignId = null;
+    connection.on("ReceiveAssignment", function(data) {
+        console.log("🚨 New assignment received", data);
+        alert("🚨 You have a patient: " + data.Patient.PatientName);
+
+        assignId = data.AssignId;
+
+        document.getElementById("assignments").innerHTML = `
+            <p>Assignment ID: ${data.AssignId}</p>
+            <p>Patient: ${data.Patient.PatientName}</p>
+            <p>Location: ${data.Patient.PickupAddress}</p>
+        `;
+
+        if (routeControl) routeControl.getPlan().setWaypoints([]);
+
+            routeControl = L.Routing.control({
+        waypoints: [
+            L.latLng(data.DriverLat, data.DriverLng),
+            L.latLng(data.Patient.PickupLatitude, data.Patient.PickupLongitude)
+        ],
+        routeWhileDragging: false,
+        show: false,
+        addWaypoints: false,
+        draggableWaypoints: false,
+        fitSelectedRoutes: false,
+        lineOptions: {
+            styles: [{ color: 'transparent', opacity: 0, weight: 0 }] // hide default red line ✅
+        },
+        createMarker: function(i, wp, nWps) {
+            // only patient marker
+            if (i === nWps - 1) return L.marker(wp.latLng).bindPopup("📍 Patient");
+            return null;
+        }
+    }).addTo(map);
+
+        map.fitBounds(L.latLngBounds([
+            [data.DriverLat, data.DriverLng],
+            [data.Patient.PickupLatitude, data.Patient.PickupLongitude]
+        ]));
+
+        // start simulation when assignment arrives
+        startSimulation(data.DriverLat, data.DriverLng);
+    });
+
+    // 🚑 Simulation of driver movement
+    let currentLat, currentLng;
+    let speedKmh = 40;  // can make input box later
+    let heading = 90;   // east (0=N, 90=E, 180=S, 270=W)
+
+    function startSimulation(startLat, startLng) {
+        if (!routeControl) return;
+
+        // get route after it's ready
+        routeControl.on('routesfound', function(e) {
+        const route = e.routes[0];
+        let coordinates = [...route.coordinates]; // clone full path
+        let index = 0;
+
+        if (driverMarker) map.removeLayer(driverMarker);
+
+        driverMarker = L.marker([coordinates[0].lat, coordinates[0].lng], { icon: ambulanceIcon })
+            .addTo(map)
+            .bindPopup("🚑 You are here");
+
+        // draw polyline
+        const line = L.polyline(coordinates, { color: 'red' }).addTo(map);
+
+        const interval = setInterval(() => {
+            if (index >= coordinates.length) {
+                clearInterval(interval);
+                map.removeLayer(line); // ✅ remove line when reached
+                alert("✅ Ambulance reached patient!");
+                return;
+            }
+
+            const point = coordinates[index];
+            driverMarker.setLatLng([point.lat, point.lng]);
+
+            // ✅ update polyline so past path disappears
+            line.setLatLngs(coordinates.slice(index));
+
+            // send live update
+            connection.invoke("UpdateDriverLocation", assignId, point.lat, point.lng)
+                .catch(err => console.error(err));
+
+            index++;
+        }, 1000);
+    });
+
+    }
+</script>

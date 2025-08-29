@@ -1,0 +1,561 @@
+﻿@model Ambulance.Areas.Customer.Models.TrackAmbulanceViewModel
+@* <h2>🚑 Track Your Ambulance</h2>
+
+<div class="card p-3 shadow-lg rounded-3 mb-3">
+    <h3>Driver Info</h3>
+    <p><strong>Name:</strong> @Model.Driver?.Name</p>
+    <p><strong>Phone:</strong> @Model.Driver?.PhoneNumber</p>
+
+    <h3>Patient Info</h3>
+    <p><strong>Name:</strong> @Model.Patient?.PatientName</p>
+    <p><strong>Location:</strong> @Model.Patient?.PickupAddress</p>
+
+    <h3>Assignment Info</h3>
+    <p><strong>Distance:</strong> @Model.Assign.distancekm km</p>
+    <p><strong>Request Time:</strong> @Model.Assign.RequestTime</p>
+</div>
+
+<hr /> *@
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+    .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 2rem;
+    }
+
+            .nav-links a {
+                color: white;
+                text-decoration: none;
+                transition: all 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #ffd700;
+                }
+
+        .container1 {
+            max-width: 1200px;
+            margin: 0 auto;
+
+            padding: 2rem;
+        }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content:space-evenly;
+        align-items:center;
+        padding: 2rem;
+    }
+        .tracking-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .tracking-header {
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tracking-id-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .tracking-input {
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            width: 300px;
+        }
+
+        .track-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+            .track-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            }
+
+        
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #e8f5e8, #c8e6c9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #2e7d32;
+        }
+
+        .ambulance-marker {
+            position: absolute;
+            top: 50%;
+            left: 30%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .user-marker {
+            position: absolute;
+            top: 60%;
+            left: 70%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: #1976d2;
+        }
+
+        @@keyframes pulse {
+            0%
+
+        {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        50% {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        100% {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        }
+
+        .tracking-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+ 
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+
+            .info-card h3 {
+                margin-bottom: 0.5rem;
+                color: #ffd700;
+            }
+
+        .status-active {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+        }
+
+        .eta-card {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+        }
+
+        .driver-card {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        .contact-card {
+            background: linear-gradient(135deg, #9c27b0, #7b1fa2);
+        }
+
+        .live-updates {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            color: white;
+
+        }
+
+        .update-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .update-time {
+            color: #ffd700;
+            font-weight: bold;
+            min-width: 80px;
+        }
+
+        .emergency-contact {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #ff4757, #ff3742);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            transition: all 0.3s;
+        }
+
+            .emergency-contact:hover {
+                transform: scale(1.1);
+            }
+
+        /* Added mobile hamburger menu styles */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+            .mobile-menu-btn span {
+                width: 25px;
+                height: 3px;
+                background: white;
+                margin: 3px 0;
+                transition: 0.3s;
+            }
+
+        .mobile-menu-active .mobile-menu-btn span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        .mobile-menu-active .mobile-menu-btn span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-active .mobile-menu-btn span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        @@media (max-width: 768px) {
+            .mobile-menu-btn
+
+        {
+            display: flex;
+        }
+
+        .nav-links {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: left 0.3s ease;
+            z-index: 999;
+        }
+
+            .nav-links.active {
+                left: 0;
+            }
+
+            .nav-links a {
+                font-size: 1.5rem;
+                margin: 1rem 0;
+            }
+
+        .tracking-id-input {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tracking-input {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .container1 {
+            padding: 1rem;
+        }
+
+        }
+    </style>
+
+    
+
+    <div class="container1">
+        <div class="tracking-container">
+            <div class="tracking-header">
+                <h1>Track Your Ambulance</h1>
+                <p>See real-time location and status</p>
+            </div>
+
+
+
+                    <div id="map" style="height:500px; width:100%; border-radius:10px;"></div>
+          
+
+            <div class="tracking-info" id="trackingInfo">
+                <div class="info-card status-active">
+                    <h3>Status</h3>
+                    <p>En Route</p>
+                </div>
+                <div class="info-card eta-card">
+                    <h3>ETA</h3>
+                    <p>8 minutes</p>
+                </div>
+                <div class="info-card driver-card">
+                    <h3>Driver</h3>
+                <p>@Model.Driver?.Name</p>
+                </div>
+                <div class="info-card contact-card">
+                    <h3>Contact</h3>
+                <p>@Model.Driver?.PhoneNumber</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="live-updates" id="liveUpdates">
+            <h3>Live Updates</h3>
+            <div class="update-item">
+                <span class="update-time">14:32</span>
+                <span>🚑 Ambulance dispatched from City Hospital</span>
+            </div>
+            <div class="update-item">
+                <span class="update-time">14:35</span>
+                <span>📍 Driver en route to pickup location</span>
+            </div>
+            <div class="update-item">
+                <span class="update-time">14:38</span>
+                <span>⏱️ ETA updated: 8 minutes</span>
+            </div>
+            <div class="update-item">
+                <span class="update-time">14:40</span>
+                <span>📞 Driver will call you in 2 minutes</span>
+            </div>
+        </div>
+    </div>
+
+
+ 
+    
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+
+<script>
+    const hubConnection = new signalR.HubConnectionBuilder()
+        .withUrl("/ambulanceHub")
+        .build();
+
+    hubConnection.start()
+     .then(() => {
+         console.log("✅ Connected to hub");
+
+
+         hubConnection.invoke("JoinTrackingGroup", @Model.Assign.Id);
+
+
+         notifyDriver(@Model.Driver.Id);
+     })
+     .catch(err => console.error("❌ Hub connection failed:", err));
+
+    function notifyDriver(driverId) {
+        const assignmentData = {
+            AssignId: @Model.Assign.Id,
+            Patient: {
+                PatientName: "@Model.Patient.PatientName",
+                PickupAddress: "@Model.Patient.PickupAddress",
+                PickupLatitude: @Model.Patient.PickupLatitude,
+                PickupLongitude: @Model.Patient.PickupLongitude
+            },
+            DriverLat: @Model.DriverLatitude ?? 0,
+            DriverLng: @Model.DriverLongitude ?? 0
+        };
+
+        hubConnection.invoke("SendAssignmentToDriver", driverId, assignmentData)
+            .then(() => console.log("✅ Assignment sent to driver"))
+            .catch(err => console.error(err));
+    }
+
+
+    var map = L.map('map').setView(
+        [@Model.Patient.PickupLatitude, @Model.Patient.PickupLongitude],
+        13
+    );
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+
+    var ambulanceIcon = L.icon({
+        iconUrl: "https://i.gifer.com/7efs.gif",
+        iconSize: [60, 40],
+        iconAnchor: [30, 20],
+        popupAnchor: [0, -20]
+    });
+
+    let ambulanceMarker = null;
+    let routeLine = null;
+    let routeCoords = [];
+    let currentIndex = 0;
+
+
+    hubConnection.on("ReceiveDriverLocation", function(lat, lng) {
+        if (!ambulanceMarker) {
+
+            ambulanceMarker = L.marker([lat, lng], { icon: ambulanceIcon })
+                .addTo(map)
+                .bindPopup("🚑 Ambulance (Live)");
+
+
+            routeControl = L.Routing.control({
+                waypoints: [
+                    L.latLng(lat, lng),
+                    L.latLng(@Model.Patient.PickupLatitude, @Model.Patient.PickupLongitude)
+                ],
+                routeWhileDragging: false,
+                show: false,
+                addWaypoints: false,
+                draggableWaypoints: false,
+                fitSelectedRoutes: false,
+                lineOptions: {
+                    styles: [{ color: 'transparent', opacity: 0, weight: 0 }]
+                },
+                createMarker: function(i, wp, nWps) {
+                    if (i === nWps - 1) {
+                        return L.marker(wp.latLng).bindPopup("📍 Patient");
+                    }
+                    return null;
+                }
+            }).addTo(map);
+
+
+            routeControl.on('routesfound', function(e) {
+                routeCoords = [...e.routes[0].coordinates];
+                routeLine = L.polyline(routeCoords, { color: 'red' }).addTo(map);
+            });
+        }
+
+        if (ambulanceMarker) {
+            ambulanceMarker.setLatLng([lat, lng]);
+
+
+            if (routeLine && routeCoords.length > 0) {
+                if (currentIndex < routeCoords.length - 1) currentIndex++;
+                routeLine.setLatLngs(routeCoords.slice(currentIndex));
+            }
+        }
+    });
+</script>
+
+    <script>
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            document.body.classList.toggle('mobile-menu-active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                document.body.classList.remove('mobile-menu-active');
+            });
+        });
+
+        // GSAP Animations
+        gsap.to(".tracking-container", {
+            duration: 1,
+            opacity: 1,
+            y: 0,
+            ease: "power2.out",
+            delay: 0.3
+        });
+
+      // Get user's current location for tracking
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                console.log("User location:", position.coords.latitude, position.coords.longitude);
+                // This will be used with your .NET backend for real GPS tracking
+            });
+        }
+
+        // Pulse animation for emergency button
+        gsap.to(".emergency-contact", {
+            duration: 1.5,
+            scale: 1.1,
+            repeat: -1,
+            yoyo: true,
+            ease: "power2.inOut"
+        });
+    </script>
+
